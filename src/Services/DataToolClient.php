@@ -39,9 +39,13 @@ class DataToolClient
         }
     }
 
+    /**
+     * @param int $chatServiceId id of the chat service making the calls (recorded with request statistics)
+     */
     public function __construct(
         private readonly string $sessionToken,
         private readonly ?string $apiKey = null,
+        private readonly int $chatServiceId = 0,
     ) {
         $this->baseApiUrl = rtrim(
             self::resolveInternalApiUrl(),
@@ -200,7 +204,10 @@ class DataToolClient
     private function request(string $method, string $uri, array $options = []): array
     {
         try {
-            $response = $this->client->request($method, $this->baseApiUrl . $uri, $options);
+            $url = $this->baseApiUrl . $uri;
+            $options['headers'] = ($options['headers'] ?? [])
+                + RequestStatistics::internalCallHeaders($url, $this->chatServiceId);
+            $response = $this->client->request($method, $url, $options);
             $raw = $response->getBody()->getContents();
             $body = json_decode($raw, true);
             if (!is_array($body)) {
