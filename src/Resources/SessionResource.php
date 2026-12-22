@@ -259,8 +259,8 @@ class SessionResource extends BaseRestResource
         // then the same row is reused for the lifetime of the role.
         $provider = AiProviderFactory::fromServiceId($session->ai_service_id);
         $creds = AiAgentCredentials::resolve($session->ai_role_id);
-        $toolClient = new DataToolClient($creds['token'], $creds['api_key']);
-        $mcpClient  = new McpToolClient($creds['token'], $creds['api_key']);
+        $toolClient = new DataToolClient($creds['token'], $creds['api_key'], (int) $this->getServiceId());
+        $mcpClient  = new McpToolClient($creds['token'], $creds['api_key'], (int) $this->getServiceId());
 
         // Tool surface is driven by the role's own service_access grants —
         // every data + MCP service the role can read becomes a tool the

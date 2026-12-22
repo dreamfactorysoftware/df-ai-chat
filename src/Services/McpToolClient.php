@@ -34,9 +34,13 @@ class McpToolClient
     private Client $client;
     private string $baseApiUrl;
 
+    /**
+     * @param int $chatServiceId id of the chat service making the calls (recorded with request statistics)
+     */
     public function __construct(
         private readonly string $sessionToken,
         private readonly string $apiKey,
+        private readonly int $chatServiceId = 0,
     ) {
         // Reuse the DataToolClient's resolution rule so both clients agree
         // on the loopback URL (and whichever override admins set applies
@@ -103,11 +107,16 @@ class McpToolClient
             'params'  => (object) $params,
         ];
 
+        $url = "{$this->baseApiUrl}/{$mcpServiceName}/rpc";
+
         try {
             $response = $this->client->request(
                 'POST',
-                "{$this->baseApiUrl}/{$mcpServiceName}/rpc",
-                ['json' => $body],
+                $url,
+                [
+                    'json'    => $body,
+                    'headers' => RequestStatistics::internalCallHeaders($url, $this->chatServiceId),
+                ],
             );
             $decoded = json_decode($response->getBody()->getContents(), true);
         } catch (GuzzleException $e) {
